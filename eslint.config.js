@@ -1,40 +1,44 @@
 import eslint from '@eslint/js';
-import tseslint from '@typescript-eslint/eslint-plugin';
-import tsparser from '@typescript-eslint/parser';
+import tseslint from 'typescript-eslint';
+import prettier from 'eslint-plugin-prettier';
+import prettierConfig from 'eslint-config-prettier';
+import { defineConfig } from 'eslint/config';
 
-export default [
+export default defineConfig(
   eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...tseslint.configs.recommendedTypeChecked,
+  prettierConfig,
+  {
+    ignores: ['dist/', 'node_modules/', '*.config.js', 'eslint.config.js'],
+  },
   {
     files: ['**/*.ts'],
+    plugins: {
+      prettier,
+    },
     languageOptions: {
-      parser: tsparser,
       parserOptions: {
+        project: './tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
         ecmaVersion: 2022,
         sourceType: 'module',
       },
-      globals: {
-        console: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
     },
     rules: {
+      'prettier/prettier': 'error',
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [
         'error',
-        { argsIgnorePattern: '^_' },
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
       ],
       'no-console': 'off',
       'prefer-const': 'error',
       'no-var': 'error',
+      'no-undef': 'off',
     },
   },
-  {
-    ignores: ['dist/', 'node_modules/', '*.config.js', '*.config.ts'],
-  },
-];
+);
